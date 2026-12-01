@@ -9,6 +9,27 @@ class Cammino_Payment_Model_Pix extends Mage_Payment_Model_Method_Abstract
     protected $_formBlockType = 'cammino_payment/form_pix';
     protected $_infoBlockType = 'cammino_payment/info_pix';
     protected $_canOrder  = true;
+    protected $_canCapture = true;
+
+    /**
+     * O PIX já foi pago no gateway - a api-payment cria a fatura via XML-RPC
+     * (sales_order_invoice.create) e logo em seguida chama
+     * sales_order_invoice.capture. Não há nada pra cobrar aqui, isso só existe
+     * pra o capture ser aceito e a fatura ficar "Paga" (em vez de "Pendente"),
+     * atualizando o total_paid do pedido.
+     *
+     * @param Varien_Object $payment
+     * @param float $amount
+     * @return $this
+     */
+    public function capture(Varien_Object $payment, $amount)
+    {
+        $transactionId = $payment->getCamminoPaymentTransactionId();
+        if ($transactionId) {
+            $payment->setTransactionId($transactionId);
+        }
+        return $this;
+    }
 
     /**
      * @param string $paymentAction
